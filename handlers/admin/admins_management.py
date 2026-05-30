@@ -12,11 +12,7 @@ from data.config import SUPER_ADMIN_ID
 
 router = Router()
 
-# ==========================================================
-# 1. ADMINLAR RO'YXATI (Log tugmasiz)
-# ==========================================================
 async def show_admin_list(message_or_call):
-    # Xavfsizlik: Agar bu funksiyani Super Admin bo'lmagan odam chaqirsa, ishlamasin
     user_id = message_or_call.from_user.id
     if user_id != SUPER_ADMIN_ID:
         if isinstance(message_or_call, Message):
@@ -56,12 +52,8 @@ async def show_admin_list(message_or_call):
         await message_or_call.answer(text, reply_markup=builder.as_markup())
 
 
-# ==========================================================
-# 2. ADMIN QO'SHISH (Cheklovsiz)
-# ==========================================================
 @router.callback_query(F.data == "admin_add_new")
 async def start_add_admin(call: CallbackQuery, state: FSMContext):
-    # Faqat Super Admin
     if call.from_user.id != SUPER_ADMIN_ID:
         return await call.answer("Ruxsat yo'q!", show_alert=True)
 
@@ -103,9 +95,6 @@ async def save_new_admin(message: Message, state: FSMContext):
     await show_admin_list(message)
 
 
-# ==========================================================
-# 3. ADMIN O'CHIRISH
-# ==========================================================
 @router.callback_query(F.data == "admin_delete_start")
 async def start_delete_admin(call: CallbackQuery):
     if call.from_user.id != SUPER_ADMIN_ID:
@@ -144,9 +133,6 @@ async def confirm_delete_admin(call: CallbackQuery):
     await show_admin_list(call)
 
 
-# ==========================================================
-# BEKOR QILISH
-# ==========================================================
 @router.callback_query(F.data == "admin_cancel_action")
 async def cancel_manage_action(call: CallbackQuery, state: FSMContext):
     await state.clear()

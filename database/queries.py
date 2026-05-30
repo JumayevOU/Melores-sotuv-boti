@@ -1,8 +1,5 @@
 from database.db import db
 
-# ---------------------------------------------------------
-# USER (FOYDALANUVCHI)
-# ---------------------------------------------------------
 async def add_user(telegram_id: int, full_name: str, username: str, phone: str, region: str):
     """Foydalanuvchini qo'shish yoki yangilash (Username bilan)"""
     sql = """
@@ -31,9 +28,6 @@ async def update_user_about(telegram_id: int, lesson_id: int):
     sql = "UPDATE users SET last_about_id = $1 WHERE telegram_id = $2"
     await db.execute(sql, lesson_id, telegram_id)
 
-# ---------------------------------------------------------
-# MEDIA FILES
-# ---------------------------------------------------------
 async def update_media(key: str, file_id: str, caption: str = None):
     sql = """
     INSERT INTO media_files (file_key, file_id, caption)
@@ -45,9 +39,6 @@ async def update_media(key: str, file_id: str, caption: str = None):
 async def get_media(key: str):
     return await db.fetch("SELECT * FROM media_files WHERE file_key = $1", key)
 
-# ---------------------------------------------------------
-# LESSONS (Yangi uylar)
-# ---------------------------------------------------------
 async def add_lesson(lesson_id: int, file_id: str, caption: str):
     sql = """
     INSERT INTO lessons (id, file_id, caption)
@@ -59,9 +50,6 @@ async def add_lesson(lesson_id: int, file_id: str, caption: str):
 async def get_lesson(lesson_id: int):
     return await db.fetch("SELECT * FROM lessons WHERE id = $1", lesson_id)
 
-# ---------------------------------------------------------
-# REMONT LESSONS
-# ---------------------------------------------------------
 async def add_remont_lesson(lesson_id: int, file_id: str, caption: str):
     sql = """
     INSERT INTO remont_lessons (id, file_id, caption)
@@ -73,9 +61,6 @@ async def add_remont_lesson(lesson_id: int, file_id: str, caption: str):
 async def get_remont_lesson(lesson_id: int):
     return await db.fetch("SELECT * FROM remont_lessons WHERE id = $1", lesson_id)
 
-# ---------------------------------------------------------
-# ABOUT LESSONS (Biz haqimizda)
-# ---------------------------------------------------------
 async def add_about_lesson(lesson_id: int, file_id: str, caption: str):
     sql = """
     INSERT INTO about_lessons (id, file_id, caption)
@@ -87,15 +72,9 @@ async def add_about_lesson(lesson_id: int, file_id: str, caption: str):
 async def get_about_lesson(lesson_id: int):
     return await db.fetch("SELECT * FROM about_lessons WHERE id = $1", lesson_id)
 
-# ---------------------------------------------------------
-# ADMIN PANEL VA STATISTIKA
-# ---------------------------------------------------------
-
-# Admin tekshirish
 async def check_if_admin_exists(telegram_id: int):
     return await db.fetch("SELECT telegram_id FROM admins WHERE telegram_id = $1", telegram_id)
 
-# Admin qo'shish/o'chirish
 async def add_admin(telegram_id: int, username: str):
     sql = """
     INSERT INTO admins (telegram_id, username, created_at)
@@ -113,7 +92,6 @@ async def get_all_admins_list():
 async def get_admin(telegram_id: int):
     return await db.fetch("SELECT * FROM admins WHERE telegram_id = $1", telegram_id)
 
-# --- DASHBOARD STATISTIKA ---
 async def set_zamer_flag(telegram_id: int):
     await db.execute("UPDATE users SET zamer_requested = TRUE WHERE telegram_id = $1", telegram_id)
 
@@ -148,56 +126,37 @@ async def get_full_users_data():
     """
     return await db.fetch_all(sql)
 
-# ---------------------------------------------------------
-# CRM (QIDIRUV VA FILTERLAR)
-# ---------------------------------------------------------
-
-# Telefon bo'yicha qidirish
 async def get_user_by_phone(phone: str):
     sql = "SELECT * FROM users WHERE phone LIKE $1"
     return await db.fetch(sql, f"%{phone}%")
 
-# Username bo'yicha qidirish (YANGI)
 async def get_user_by_username(username: str):
     clean_username = username.replace("@", "").strip()
     sql = "SELECT * FROM users WHERE username ILIKE $1"
     return await db.fetch(sql, clean_username)
 
-# Ban status
 async def update_ban_status(telegram_id: int, is_banned: bool):
     await db.execute("UPDATE users SET is_banned = $1 WHERE telegram_id = $2", is_banned, telegram_id)
 
-# VIP users (Zamer bosganlar)
 async def get_vip_users():
     return await db.fetch_all("SELECT * FROM users WHERE zamer_requested = TRUE ORDER BY created_at DESC LIMIT 10")
 
-# ---------------------------------------------------------
-# MAILING (XABAR YUBORISH UCHUN)
-# ---------------------------------------------------------
-
-# 1. Hudud bo'yicha ID larni olish
 async def get_users_by_region(region_name: str):
     sql = "SELECT telegram_id FROM users WHERE region = $1 AND is_banned = FALSE"
     return await db.fetch_all(sql, region_name)
 
-# 2. Zamer so'raganlarni olish
 async def get_users_by_zamer():
     sql = "SELECT telegram_id FROM users WHERE zamer_requested = TRUE AND is_banned = FALSE"
     return await db.fetch_all(sql)
 
-# 3. Faqat Remont bo'limiga o'tganlarni olish (Qiziqqanlar)
 async def get_users_by_remont_interest():
     sql = "SELECT telegram_id FROM users WHERE last_remont_id > 0 AND is_banned = FALSE"
     return await db.fetch_all(sql)
 
-# 4. Barcha aktiv userlar (Ban olmaganlar)
 async def get_active_users():
     sql = "SELECT telegram_id FROM users WHERE is_banned = FALSE"
     return await db.fetch_all(sql)
 
-# ---------------------------------------------------------
-# SHABLONLAR (TEMPLATES)
-# ---------------------------------------------------------
 
 async def add_template(name: str, msg_type: str, file_id: str = None, caption: str = None):
     sql = """
@@ -214,3 +173,9 @@ async def get_template(template_id: int):
 
 async def delete_template(template_id: int):
     await db.execute("DELETE FROM mailing_templates WHERE id = $1", template_id)
+
+async def update_active_section(telegram_id: int, section: str):
+    await db.execute("UPDATE users SET active_section = $1 WHERE telegram_id = $2", section, telegram_id)
+
+async def update_last_message_id(telegram_id: int, message_id: int):
+    await db.execute("UPDATE users SET last_message_id = $1 WHERE telegram_id = $2", message_id, telegram_id)    

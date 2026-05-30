@@ -13,7 +13,6 @@ from states.registration import AdminMailingState
 
 router = Router()
 
-# --- VILOYATLAR RO'YXATI ---
 REGIONS = {
     "toshkent_sh": "📍 Toshkent shahri",
     "toshkent_vil": "📍 Toshkent viloyati",
@@ -31,9 +30,6 @@ REGIONS = {
     "qoraqalpogiston": "📍 Qoraqalpog'iston Respublikasi",
 }
 
-# ==========================================================
-# 1. ASOSIY MAILING MENYUSI
-# ==========================================================
 async def show_mailing_menu(message_or_call):
     text = (
         "🚀 <b>REKLAMA VA XABARNOMALAR</b>\n\n"
@@ -58,11 +54,6 @@ async def back_to_mailing_menu(call: CallbackQuery, state: FSMContext):
     await state.clear()
     await show_mailing_menu(call)
 
-# ==========================================================
-# 2. XABAR TURLARI VA TARGETLASH
-# ==========================================================
-
-# A) 📢 Barchaga
 @router.callback_query(F.data == "mail_broadcast")
 async def start_broadcast(call: CallbackQuery, state: FSMContext):
     await call.message.edit_text(
@@ -73,7 +64,6 @@ async def start_broadcast(call: CallbackQuery, state: FSMContext):
     await state.update_data(target_type="all")
     await state.set_state(AdminMailingState.msg_content)
 
-# B) 🎯 Target (Kategoriyalar)
 @router.callback_query(F.data == "mail_target")
 async def start_target(call: CallbackQuery):
     text = "🎯 <b>KIMGA YUBORMOQCHISIZ?</b>\nAuditoriyani tanlang:"
@@ -88,7 +78,6 @@ async def start_target(call: CallbackQuery):
     
     await call.message.edit_text(text, reply_markup=builder.as_markup())
 
-# C) Viloyatlar ro'yxatini chiqarish
 @router.callback_query(F.data == "mail_select_regions_list")
 async def show_regions_list(call: CallbackQuery):
     text = "🏙 <b>QAYSI VILOYATGA YUBORMOQCHISIZ?</b>\nTanlang:"
@@ -103,7 +92,6 @@ async def show_regions_list(call: CallbackQuery):
     
     await call.message.edit_text(text, reply_markup=builder.as_markup())
 
-# Target tanlanganda
 @router.callback_query(F.data.startswith("target_"))
 async def target_selected(call: CallbackQuery, state: FSMContext):
     selection = call.data.replace("target_", "") 
@@ -123,7 +111,6 @@ async def target_selected(call: CallbackQuery, state: FSMContext):
     await state.update_data(target_type=selection)
     await state.set_state(AdminMailingState.msg_content)
 
-# D) 👤 Private
 @router.callback_query(F.data == "mail_private")
 async def start_private(call: CallbackQuery, state: FSMContext):
     await call.message.edit_text(
@@ -143,9 +130,6 @@ async def get_private_id(message: Message, state: FSMContext):
     await state.set_state(AdminMailingState.msg_content)
 
 
-# ==========================================================
-# 3. SHABLONLAR TIZIMI
-# ==========================================================
 
 @router.callback_query(F.data == "mail_templates_list")
 async def show_templates(call: CallbackQuery):
@@ -191,7 +175,6 @@ async def select_template(call: CallbackQuery, state: FSMContext):
     
     await call.message.edit_text(text, reply_markup=builder.as_markup())
 
-# Shablon uchun targetlar
 @router.callback_query(F.data.startswith("temp_target_"))
 async def template_target_selected(call: CallbackQuery, state: FSMContext):
     target = call.data.replace("temp_target_", "")
@@ -206,9 +189,6 @@ async def remove_template(call: CallbackQuery):
     await show_templates(call)
 
 
-# ==========================================================
-# 4. XABARNI QABUL QILISH VA PREVIEW
-# ==========================================================
 @router.message(AdminMailingState.msg_content)
 async def receive_content(message: Message, state: FSMContext):
     msg_type = "text"
@@ -266,7 +246,6 @@ async def show_preview(message_obj, state: FSMContext):
     builder.button(text="❌ Bekor qilish", callback_data="mail_back_menu")
     builder.adjust(1)
     
-    # ⚠️ XATOLIKNI OLDINI OLISH UCHUN TEKSHIRUV
     target = data.get('target_type')
     if not target:
         target_name = "⚠️ Noma'lum"
@@ -281,9 +260,6 @@ async def show_preview(message_obj, state: FSMContext):
     )
 
 
-# ==========================================================
-# 5. SHABLON QILIB SAQLASH
-# ==========================================================
 @router.callback_query(F.data == "ask_save_template")
 async def ask_template_name(call: CallbackQuery, state: FSMContext):
     await call.message.delete()
@@ -301,24 +277,18 @@ async def save_template_finish(message: Message, state: FSMContext):
     await show_preview(message, state)
 
 
-# ==========================================================
-# 6. YUBORISH (FINAL LOGIKA) - XATOLIK TUZATILDI ✅
-# ==========================================================
 @router.callback_query(F.data == "confirm_send_mail")
 async def execute_mailing(call: CallbackQuery, state: FSMContext):
     data = await state.get_data()
     target_type = data.get("target_type")
     
-    # ⚠️ XATOLIKNI TUZATISH: Agar target_type None bo'lsa
     if not target_type:
         await call.answer("❌ Xatolik: Kimga yuborish kerakligi aniqlanmadi!", show_alert=True)
-        # Ehtimol sessiya eskirgan, menyuga qaytaramiz
         await show_mailing_menu(call)
         return
     
     users = []
     
-    # 1. Auditoriyani aniqlash
     if target_type == "all":
         users = await get_active_users()
         

@@ -12,9 +12,6 @@ from data.config import SUPER_ADMIN_ID
 
 router = Router()
 
-# ==========================================================
-# 1. QIDIRUV TUGMALARI (TRIGGERS)
-# ==========================================================
 
 @router.callback_query(F.data == "crm_search_id")
 async def ask_search_id(call: CallbackQuery, state: FSMContext):
@@ -35,11 +32,6 @@ async def ask_search_username(call: CallbackQuery, state: FSMContext):
     await state.set_state(AdminCrmState.search_username)
 
 
-# ==========================================================
-# 2. QIDIRUV NATIJASI VA MANTIQI
-# ==========================================================
-
-# A) ID bo'yicha qidirganda
 @router.message(AdminCrmState.search_id)
 async def result_by_id(message: Message, state: FSMContext):
     if not message.text.isdigit():
@@ -49,7 +41,6 @@ async def result_by_id(message: Message, state: FSMContext):
     user_id = int(message.text)
     await show_user_profile(message, user_id, state)
 
-# B) Telefon bo'yicha qidirganda
 @router.message(AdminCrmState.search_phone)
 async def result_by_phone(message: Message, state: FSMContext):
     phone_input = message.text
@@ -62,7 +53,6 @@ async def result_by_phone(message: Message, state: FSMContext):
     else:
         await message.answer("❌ <b>Bunday raqamli foydalanuvchi topilmadi.</b>\nQaytadan urinib ko'ring yoki /cancel bosing.")
 
-# C) Username bo'yicha qidirganda
 @router.message(AdminCrmState.search_username)
 async def result_by_username(message: Message, state: FSMContext):
     username_input = message.text
@@ -75,9 +65,6 @@ async def result_by_username(message: Message, state: FSMContext):
         await message.answer("❌ <b>Bunday username topilmadi!</b>\n\nEslatma: User botga start bosgan paytda username'i bo'lmagan bo'lishi mumkin.\n\nQaytadan urinib ko'ring yoki /cancel bosing.")
 
 
-# ----------------------------------------------------------
-# 🔥 UNIVERSAL PROFIL KO'RSATISH FUNKSIYASI
-# ----------------------------------------------------------
 async def show_user_profile(message_or_call, user_id, state: FSMContext):
     user = await select_user(user_id)
     
@@ -139,11 +126,6 @@ async def show_user_profile(message_or_call, user_id, state: FSMContext):
     await state.clear()
 
 
-# ==========================================================
-# 3. PROFIL AMALLARI (XABAR YOZISH & BAN)
-# ==========================================================
-
-# --- BAN BERISH ---
 @router.callback_query(F.data.startswith("crm_ban_"))
 async def ban_user(call: CallbackQuery, state: FSMContext):
     user_id = int(call.data.split("_")[2])
@@ -157,7 +139,6 @@ async def ban_user(call: CallbackQuery, state: FSMContext):
     
     await show_user_profile(call, user_id, state)
 
-# --- BANDAN OLISH (Xabar yuborish bilan) ---
 @router.callback_query(F.data.startswith("crm_unban_"))
 async def unban_user(call: CallbackQuery, state: FSMContext):
     user_id = int(call.data.split("_")[2])
@@ -178,7 +159,6 @@ async def unban_user(call: CallbackQuery, state: FSMContext):
     await show_user_profile(call, user_id, state)
 
 
-# --- SHAXSIY XABAR YOZISH ---
 @router.callback_query(F.data.startswith("crm_msg_"))
 async def start_personal_msg(call: CallbackQuery, state: FSMContext):
     user_id = int(call.data.split("_")[2])
@@ -206,9 +186,6 @@ async def send_msg_to_user(message: Message, state: FSMContext):
     await show_user_profile(message, target_id, state)
 
 
-# ==========================================================
-# 4. VIP FILTR (ZAMER BOSGANLAR)
-# ==========================================================
 @router.callback_query(F.data == "crm_filter_vip")
 async def show_vip_users(call: CallbackQuery):
     vips = await get_vip_users()
@@ -237,9 +214,6 @@ async def open_from_list(call: CallbackQuery, state: FSMContext):
     await show_user_profile(call, user_id, state)
 
 
-# ==========================================================
-# ORQAGA TUGMASI
-# ==========================================================
 @router.callback_query(F.data == "crm_back_main")
 async def back_to_menu(call: CallbackQuery, state: FSMContext):
     await state.clear()

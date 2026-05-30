@@ -16,7 +16,6 @@ from data.config import MAIN_GROUP_ID, TOPIC_ID_USERLAR, SUPER_ADMIN_ID
 
 router = Router()
 
-# --- VILOYATLAR RO'YXATI ---
 REGIONS = {
     "toshkent_sh": "📍 Тошкент шахри",
     "toshkent_vil": "📍 Тошкент вилояти",
@@ -52,9 +51,6 @@ async def reset_user(message: Message):
 async def bot_start(message: Message, state: FSMContext):
     user_id = message.from_user.id
 
-    # -----------------------------------------------------------
-    # 1. QOROVUL TEKSHIRUVI (ADMIN FACE CONTROL) 🔥
-    # -----------------------------------------------------------
     
     if user_id == SUPER_ADMIN_ID:
         await message.answer(
@@ -74,9 +70,6 @@ async def bot_start(message: Message, state: FSMContext):
         return
 
 
-    # -----------------------------------------------------------
-    # 2. ODDIY FOYDALANUVCHI (USER FLOW)
-    # -----------------------------------------------------------
     user = await select_user(user_id)
 
     if user:

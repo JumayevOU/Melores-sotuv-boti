@@ -11,9 +11,6 @@ from data.config import (
 
 router = Router()
 
-# -----------------------------------------------------------
-# 1. VIDEO #1 (Yumaloq video)
-# -----------------------------------------------------------
 @router.message(
     F.chat.id == int(MAIN_GROUP_ID), 
     F.message_thread_id == int(TOPIC_ID_VIDEO_1),
@@ -27,9 +24,6 @@ async def save_video_note(message: Message):
     await message.reply(f"✅ <b>Video muvaffaqiyatli saqlandi!</b>\n\n🔑 Kalit: {key}")
 
 
-# -----------------------------------------------------------
-# 2. YANGI UYLAR (DARSLIK)
-# -----------------------------------------------------------
 @router.message(
     F.chat.id == int(MAIN_GROUP_ID), 
     F.message_thread_id == int(TOPIC_ID_DARSLIK),
@@ -49,9 +43,6 @@ async def save_lesson_video(message: Message):
         await message.reply("❌ Xatolik! Format: #1 Izoh")
 
 
-# -----------------------------------------------------------
-# 3. REMONT VIDEOLARI
-# -----------------------------------------------------------
 @router.message(
     F.chat.id == int(MAIN_GROUP_ID), 
     F.message_thread_id == int(TOPIC_ID_REMONT),
@@ -71,9 +62,6 @@ async def save_remont_video(message: Message):
         await message.reply("❌ Xatolik! Format: #1 Izoh")
 
 
-# -----------------------------------------------------------
-# 4. BIZ HAQIMIZDA VIDEOLARI (YANGI)
-# -----------------------------------------------------------
 @router.message(
     F.chat.id == int(MAIN_GROUP_ID), 
     F.message_thread_id == int(TOPIC_ID_BIZ_HAQIMIZDA),

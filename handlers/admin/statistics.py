@@ -49,14 +49,12 @@ async def show_statistics(message: Message):
     await message.answer(text, reply_markup=builder.as_markup())
 
 
-# --- YANGILASH TUGMASI ---
 @router.callback_query(F.data == "refresh_stats")
 async def refresh_statistics(call: CallbackQuery):
     await call.message.delete()
     await show_statistics(call.message)
 
 
-# --- EXCELGA YUKLASH ---
 @router.callback_query(F.data == "download_excel_stats")
 async def download_excel(call: CallbackQuery):
     await call.answer("⏳ Fayl tayyorlanmoqda...", show_alert=False)
@@ -73,9 +71,6 @@ async def download_excel(call: CallbackQuery):
     data = [dict(row) for row in rows]
     df = pd.DataFrame(data)
     
-    # -------------------------------------------------------------------------
-    # 3. MANTIQ: FOIZLARNI HISOBLASH VA FORMATLASH
-    # -------------------------------------------------------------------------
     
     def format_progress(current_val, max_val):
         if max_val == 0: return "0% (0)"
@@ -85,21 +80,12 @@ async def download_excel(call: CallbackQuery):
         percent = int((current_val / max_val) * 100)
         return f"{percent}% ({current_val})"
 
-    # A) Yangi uylar
     df['last_lesson_id'] = df['last_lesson_id'].apply(lambda x: format_progress(x, total_lessons))
-    
-    # B) Remont
     df['last_remont_id'] = df['last_remont_id'].apply(lambda x: format_progress(x, total_remont))
-    
-    # C) Biz haqimizda
     df['last_about_id'] = df['last_about_id'].apply(lambda x: format_progress(x, total_about))
-    
-    # D) Zamer (Bu shunchaki Ha/Yo'q)
     df['zamer_requested'] = df['zamer_requested'].apply(lambda x: "✅ HA" if x else "❌ YO'Q")
-
-    # E) Sana
     if 'created_at' in df.columns:
-        df['created_at'] = df['created_at'].astype(str).str[:16] # 2024-10-12 14:30
+        df['created_at'] = df['created_at'].astype(str).str[:16] 
     df = df.rename(columns={
         "telegram_id": "Telegram ID",
         "full_name": "Ism Familiya",

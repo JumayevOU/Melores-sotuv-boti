@@ -10,9 +10,6 @@ from data.config import MAIN_GROUP_ID, TOPIC_ID_ALOQA
 
 router = Router()
 
-# ---------------------------------------------------------
-# 1. "HA, TUSHUNARLI" -> MENUGA QAYTISH
-# ---------------------------------------------------------
 @router.callback_query(F.data == "all_clear")
 async def all_clear_handler(call: CallbackQuery):
     await call.message.delete()
@@ -23,10 +20,6 @@ async def all_clear_handler(call: CallbackQuery):
     )
     await call.answer()
 
-
-# ---------------------------------------------------------
-# 2. "SAVOLIM BOR" -> SAVOL KUTISH
-# ---------------------------------------------------------
 @router.callback_query(F.data == "has_question")
 async def ask_question_handler(call: CallbackQuery, state: FSMContext):
     await call.message.edit_text(
@@ -38,9 +31,6 @@ async def ask_question_handler(call: CallbackQuery, state: FSMContext):
     await call.answer()
 
 
-# ---------------------------------------------------------
-# 3. SAVOLNI QABUL QILISH VA TASDIQLASHGA OLIB O'TISH
-# ---------------------------------------------------------
 @router.message(QuestionState.waiting_question)
 async def receive_question(message: Message, state: FSMContext):
     if message.voice:
@@ -68,9 +58,6 @@ async def receive_question(message: Message, state: FSMContext):
     )
 
 
-# ---------------------------------------------------------
-# 4. TAHRIRLASH (QAYTA YOZISH)
-# ---------------------------------------------------------
 @router.callback_query(F.data == "edit_question")
 async def edit_question_handler(call: CallbackQuery, state: FSMContext):
     await call.message.edit_text(
@@ -81,9 +68,6 @@ async def edit_question_handler(call: CallbackQuery, state: FSMContext):
     await call.answer()
 
 
-# ---------------------------------------------------------
-# 5. TASDIQLASH VA ADMINGA YUBORISH
-# ---------------------------------------------------------
 @router.callback_query(F.data == "confirm_question")
 async def send_to_admin(call: CallbackQuery, state: FSMContext):
     data = await state.get_data()

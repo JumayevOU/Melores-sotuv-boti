@@ -22,14 +22,11 @@ class Database:
             print("⚠️ Baza ulanmagan, jadvallar yaratilmaydi.")
             return
 
-        # ---------------------------------------------------------
-        # 1. FOYDALANUVCHILAR JADVALI (USERS)
-        # ---------------------------------------------------------
         await self.execute("""
         CREATE TABLE IF NOT EXISTS users (
             telegram_id BIGINT PRIMARY KEY,
             full_name TEXT,
-            username TEXT,             -- Username
+            username TEXT,            -- Username
             phone TEXT,
             region TEXT,
             last_lesson_id INTEGER DEFAULT 0,  -- Yangi uylar
@@ -41,28 +38,19 @@ class Database:
         );
         """)
         
-        # 1. Username
         try: await self.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS username TEXT;") 
         except: pass
-        
-        # 2. Dars hisoblagichlari
         try: await self.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS last_lesson_id INTEGER DEFAULT 0;")
         except: pass
         try: await self.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS last_remont_id INTEGER DEFAULT 0;")
         except: pass
         try: await self.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS last_about_id INTEGER DEFAULT 0;")
         except: pass
-        
-        # 3. Zamer va Ban
         try: await self.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS zamer_requested BOOLEAN DEFAULT FALSE;")
         except: pass
         try: await self.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS is_banned BOOLEAN DEFAULT FALSE;")
         except: pass
 
-
-        # ---------------------------------------------------------
-        # 2. MEDIA FILES (Fayl ID larni saqlash)
-        # ---------------------------------------------------------
         await self.execute("""
         CREATE TABLE IF NOT EXISTS media_files (
             file_key TEXT PRIMARY KEY,
@@ -71,9 +59,6 @@ class Database:
         );
         """)
 
-        # ---------------------------------------------------------
-        # 3. LESSONS (Yangi uylar videolari)
-        # ---------------------------------------------------------
         await self.execute("""
         CREATE TABLE IF NOT EXISTS lessons (
             id INTEGER PRIMARY KEY,
@@ -82,9 +67,6 @@ class Database:
         );
         """)
 
-        # ---------------------------------------------------------
-        # 4. REMONT LESSONS
-        # ---------------------------------------------------------
         await self.execute("""
         CREATE TABLE IF NOT EXISTS remont_lessons (
             id INTEGER PRIMARY KEY,
@@ -93,9 +75,6 @@ class Database:
         );
         """)
 
-        # ---------------------------------------------------------
-        # 5. ABOUT LESSONS (Biz haqimizda videolari)
-        # ---------------------------------------------------------
         await self.execute("""
         CREATE TABLE IF NOT EXISTS about_lessons (
             id INTEGER PRIMARY KEY,
@@ -104,9 +83,6 @@ class Database:
         );
         """)
 
-        # ---------------------------------------------------------
-        # 6. ADMINS JADVALI
-        # ---------------------------------------------------------
         await self.execute("""
         CREATE TABLE IF NOT EXISTS admins (
             telegram_id BIGINT PRIMARY KEY,
@@ -115,25 +91,31 @@ class Database:
         );
         """)
 
-        # ---------------------------------------------------------
-        # 7. MAILING TEMPLATES (SHABLONLAR) - YANGI
-        # ---------------------------------------------------------
         await self.execute("""
         CREATE TABLE IF NOT EXISTS mailing_templates (
             id SERIAL PRIMARY KEY,
-            name TEXT NOT NULL,         -- Shablon nomi
-            msg_type TEXT,              -- 'text', 'photo', 'video'
-            file_id TEXT,               -- Agar media bo'lsa
-            caption TEXT,               -- Matn
+            name TEXT NOT NULL,        -- Shablon nomi
+            msg_type TEXT,             -- 'text', 'photo', 'video'
+            file_id TEXT,              -- Agar media bo'lsa
+            caption TEXT,              -- Matn
             created_at TIMESTAMP DEFAULT NOW()
         );
         """)
+
+        
+        try: 
+            await self.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS active_section TEXT DEFAULT NULL;")
+        except Exception as e: 
+            print(f"Migratsiya (active_section): {e}")
+
+        try: 
+            await self.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS last_message_id BIGINT DEFAULT 0;")
+        except Exception as e: 
+            print(f"Migratsiya (last_message_id): {e}")
+
         
         print("✅ Barcha jadvallar (Users, Media, Lessons, Remont, About, Admins, Templates) tayyor!")
 
-    # ---------------------------------------------------------
-    # YORDAMCHI FUNKSIYALAR
-    # ---------------------------------------------------------
     async def execute(self, sql, *args):
         async with self.pool.acquire() as connection:
             await connection.execute(sql, *args)
